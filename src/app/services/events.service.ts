@@ -14,8 +14,8 @@ export class EventsService {
     return this.http.get<FestivalEvent[]>(this.apiUrl)
   }
 
-  createEvent(eventData: FestivalEvent):Observable<void>{
-    return this.http.post<void>(this.apiUrl, eventData);
+  createEvent(eventData: FestivalEvent):Observable<FestivalEvent>{
+    return this.http.post<FestivalEvent>(this.apiUrl, eventData);
   }
 }
 

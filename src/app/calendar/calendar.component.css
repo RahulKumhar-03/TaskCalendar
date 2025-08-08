@@ -20,4 +20,9 @@
 .current-date{
     background-color: #9FA8DA;
 }
+.week-view{
+    height: 250px;
+    background-color: lightgray;
+}
+
 

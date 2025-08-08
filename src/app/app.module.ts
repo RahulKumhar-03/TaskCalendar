@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-//import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CalendarComponent } from './calendar/calendar.component';
 import { MatCardModule} from '@angular/material/card'
 import {MatIconModule} from '@angular/material/icon'
@@ -28,7 +28,7 @@ import { EventDetailsComponent } from './event-details/event-details.component';
   imports: [
     BrowserModule,
     AppRoutingModule,
-    //BrowserAnimationsModule,
+    BrowserAnimationsModule,
     MatInputModule,
     MatCardModule,
     MatIconModule,
@@ -40,6 +40,7 @@ import { EventDetailsComponent } from './event-details/event-details.component';
     MatNativeDateModule,
     FormsModule,
     MatFormFieldModule,
+    BrowserAnimationsModule,
   ],
   providers: [HttpClient],
   bootstrap: [AppComponent]

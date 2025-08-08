@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
+import { Component, Inject } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FestivalEvent } from '../event.interface';
 
 @Component({
@@ -8,15 +8,20 @@ import { FestivalEvent } from '../event.interface';
   styleUrls: ['./event-form.component.css']
 })
 export class EventFormComponent {
-  event!: FestivalEvent
+  event: FestivalEvent = {
+    eventName:'',
+    eventType:'',
+    desc:'',
+    date:new Date().toDateString()
+  }
 
   constructor(public dialogRef: MatDialogRef<EventFormComponent>){}
 
   onSubmit():void{
-
     this.dialogRef.close({
-      ...this.event, 'date' : new Date(this.event.date).toDateString()
-    })
+      ...this.event, 
+      date: new Date(this.event.date).toDateString()
+    });
   }
   onCancel(){
     this.dialogRef.close();

@@ -3,7 +3,6 @@ import { EventsService } from '../services/events.service';
 import { FestivalEvent } from '../event.interface';
 import { EventFormComponent } from '../event-form/event-form.component';
 import { MatDialog } from '@angular/material/dialog';
-import { FormBuilder } from '@angular/forms';
 import { EventDetailsComponent } from '../event-details/event-details.component';
 
 @Component({
@@ -28,7 +27,7 @@ export class CalendarComponent implements OnInit {
   calendarView: 'Month' | 'Week' = 'Month';
   weekStartDate:Date = new Date();
   
-  constructor(private eventService: EventsService, public dialog: MatDialog, private fb: FormBuilder){}
+  constructor(private eventService: EventsService, public dialog: MatDialog){}
 
   ngOnInit(){
     this.generateMonthDates();
@@ -39,7 +38,7 @@ export class CalendarComponent implements OnInit {
   applyFilters(value:string){
     if(value === 'option2'){
       this.filteredDays = this.days.filter(day => day !== 'Sunday' && day !== 'Saturday')
-    } else if(value === 'option1'){
+    } else {
       this.filteredDays = this.days
     }
   }
@@ -71,7 +70,7 @@ export class CalendarComponent implements OnInit {
       dates.push(new Date(this.currentYear, this.currentMonth,i))
     }
 
-    for(let i=lastDateOfMonth.getDay() + 1; i<=6;i++){
+    for(let i=1; i<=6 - lastDateOfMonth.getDay(); i++){
       dates.push(new Date(this.currentYear, this.currentMonth+1,i))
     }
 
@@ -81,40 +80,45 @@ export class CalendarComponent implements OnInit {
   generateWeekDates(){
     const weekDates = []
     const startdate = new Date(this.weekStartDate)
+    startdate.setDate(this.weekStartDate.getDate() - this.weekStartDate.getDay())
 
-    startdate.setDate(startdate.getDate() - startdate.getDay())
     for(let i=0; i<7; i++){
       const start = new Date(startdate);
       start.setDate(startdate.getDate() + i)
       weekDates.push(start)      
     }
-    this.weekStartDate = new Date(this.currentYear,this.currentMonth,startdate.getDate())
+    this.currentMonth = startdate.getMonth();
+    this.currentYear = startdate.getFullYear()
     console.log(startdate.toDateString());
     
     this.monthDates = weekDates
   }
   previousMonth(){
-    this.currentMonth = this.currentMonth- 1;
-    this.generateMonthDates();
+    this.currentMonth--;
+    if(this.currentMonth < 0){
+      this.currentMonth = 11;
+      this.currentYear--;
+    }
+    this.generateMonthDates()
   }
   
   nextMonth(){
-    this.currentMonth = this.currentMonth + 1;
+    this.currentMonth++;
+    if(this.currentMonth > 11){
+      this.currentMonth = 0;
+      this.currentYear++;
+    }
     this.generateMonthDates();
   }
 
   previousWeek(){
-    const newStart = new Date(this.weekStartDate);
-    newStart.setDate(newStart.getDate() - 7)
-    this.weekStartDate = newStart
-    this.generateWeekDates();
+    this.weekStartDate.setDate(this.weekStartDate.getDate() - 7)
+    this.generateWeekDates()
   }
 
   nextWeek(){
-    const newStart = new Date(this.weekStartDate)
-    newStart.setDate(newStart.getDate() + 7)
-    this.weekStartDate = newStart
-    this.generateWeekDates();
+    this.weekStartDate.setDate(this.weekStartDate.getDate() + 7)
+    this.generateWeekDates()
   }
   toggleWeek(date: Date){
     if(this.calendarView === 'Month'){
@@ -125,12 +129,22 @@ export class CalendarComponent implements OnInit {
   }
 
   openEventForm(){
-   this.dialog.open(EventFormComponent,{
-    width: '400px'
+   const dialog = this.dialog.open(EventFormComponent,{
+    width: '400px',
+   })
+
+   dialog.afterClosed().subscribe(eventData => {
+    this.eventService.createEvent(eventData).subscribe({
+      next:(newEvent)=>{
+        this.events.push(newEvent)
+      },
+      error:(err)=>console.log('Error creating event: ',err)
+    })
    })
   }
 
-  openForEventDetail(event:FestivalEvent){
+  openForEventDetail(event:FestivalEvent,event$:MouseEvent){
+    event$.stopPropagation()
     this.dialog.open(EventDetailsComponent,{
       width:'350px',
       data:event
@@ -140,6 +154,11 @@ export class CalendarComponent implements OnInit {
   changeCalendarView(){
     if(this.calendarView === 'Month'){
       this.calendarView = 'Week';
+      const todayMonth = new Date()
+      if(this.currentMonth === todayMonth.getMonth()){
+        this.weekStartDate = new Date(this.currentYear,todayMonth.getMonth(), todayMonth.getDate()) 
+      }
+      this.weekStartDate = new Date(this.currentYear, this.currentMonth, 1)
       this.generateWeekDates();
     }
     else {

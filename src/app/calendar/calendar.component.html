@@ -6,14 +6,14 @@
         <div *ngIf="calendarView === 'Month'">
             <div style="gap: 20px; display: flex;padding-top: 15px; cursor: pointer;">
                 <mat-icon (click)="previousMonth()">arrow_back_ios</mat-icon>
-                <h3 style="font-size: x-large;">{{months[currentMonth]}},{{currentYear}}</h3>
+                <h3 style="font-size: x-large; font-weight: bold;">{{months[currentMonth]}} {{currentYear}}</h3>
                 <mat-icon (click)="nextMonth()">arrow_forward_ios</mat-icon>
             </div>
         </div>
         <div *ngIf="calendarView === 'Week'">
             <div style="gap: 20px; display: flex;padding-top: 15px; cursor: pointer;">
                 <mat-icon (click)="previousWeek()">arrow_back_ios</mat-icon>
-                <h3 style="font-size: x-large;">{{weekStartDate.toDateString()}}</h3>
+                <h3 style="font-size: x-large;"> Week {{weekStartDate.toDateString() | date:'W'}}</h3>
                 <mat-icon (click)="nextWeek()">arrow_forward_ios</mat-icon>
             </div>
         </div>
@@ -43,12 +43,13 @@
             [ngClass]="{
                 'current-month':date.getMonth() === currentMonth,
                 'current-date':date.toDateString() === currentDate.toDateString(),
+                'week-view':calendarView === 'Week',
             }"
             (click)="toggleWeek(date)" 
         >
             <h3 class="card-date" [ngClass]="{'current-date':date.toDateString() === currentDate.toDateString()}">{{date.getDate()}}</h3>
             <div *ngFor="let event of events;" style="padding: 0px 10px;">
-                <div *ngIf="event.date === date.toDateString()" class="event-header" (click)="openForEventDetail(event)">{{event.eventName}}</div>
+                <div *ngIf="event.date === date.toDateString()" class="event-header" (click)="openForEventDetail(event, $event)">{{event.eventName}}</div>
             </div>
         </mat-card>
     </div>
